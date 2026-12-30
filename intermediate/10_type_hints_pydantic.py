@@ -1,21 +1,33 @@
 """10 - Type Hints & Pydantic (install: pip install pydantic)."""
 
-
-# Type hints are for humans, editors & linters
-def add(a: int, b: int) -> int:
-    return a + b
+print("=== 1. Type Hints (helpful for editors/linters, NOT enforced at runtime) ===")
 
 
-print("add(2, 3):", add(2, 3))
+def greet(name: str, age: int | None = None) -> str:
+    if age is None:
+        return f"Hello, {name}!"
+    return f"Hello, {name}! Age: {age}"
 
-# Pydantic validates data at runtime
+
+print(" ", greet("Asha"))
+print(" ", greet("Riya", 24))
+
+print("\n=== 2. Pydantic v2 (runtime validation & type conversion) ===")
 try:
-    from pydantic import BaseModel, Field
+    from pydantic import BaseModel, Field, ValidationError
 
     class User(BaseModel):
         name: str
-        age: int = Field(gt=0)
+        age: int = Field(gt=0, description="Must be positive")
+        active: bool = True
 
-    print("Pydantic user:", User(name="Asha", age="25"))
+    u = User(name="Asha", age="25")  # "25" is auto-converted to int 25
+    print("  Valid user:", u)
+    print("  As dict   :", u.model_dump())
+
+    try:
+        User(name="Dev", age=-5)
+    except ValidationError as err:
+        print("  Caught invalid user error:", err.errors()[0]["msg"])
 except ImportError:
-    print("Tip: pip install pydantic to run the Pydantic part.")
+    print("  Tip: run `pip install pydantic` to execute the Pydantic demo.")

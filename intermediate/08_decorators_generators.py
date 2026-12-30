@@ -1,33 +1,42 @@
 """08 - Decorators, Generators & Iterators."""
 
 import functools
+import time
+
+print("=== 1. Decorator (adds behavior without editing the function) ===")
 
 
-# Decorator wraps a function to add extra behavior
-def log_call(func):
+def timer(func):
+    # @functools.wraps preserves the original function name and docstring
     @functools.wraps(func)
     def wrapper(*args, **kwargs):
-        print(f"Calling {func.__name__}...")
-        return func(*args, **kwargs)
+        start = time.perf_counter()
+        result = func(*args, **kwargs)
+        elapsed_ms = (time.perf_counter() - start) * 1000
+        print(f"  {func.__name__} took {elapsed_ms:.2f}ms")
+        return result
     return wrapper
 
 
-@log_call
-def say_hi(name):
-    print(f"Hi, {name}!")
+@timer
+def slow_sum(n):
+    return sum(range(n))
 
 
-say_hi("Asha")
+print("  sum:", slow_sum(100_000))
+
+print("\n=== 2. Generator (yield produces one item at a time, saves memory) ===")
 
 
-# Generator yields one value at a time (saves memory)
-def count_up(n):
-    for i in range(1, n + 1):
-        yield i
+def countdown(start):
+    while start > 0:
+        yield start
+        start -= 1
 
 
-print("Generator:", list(count_up(3)))
+for num in countdown(3):
+    print("  yielded:", num)
 
-# Iterator: next() pulls one item at a time
-it = iter(["first", "second"])
-print("Iterator:", next(it), next(it))
+print("\n=== 3. Iterator (manual next() calls) ===")
+it = iter(["first", "second", "third"])
+print(" ", next(it), "->", next(it), "->", next(it))
